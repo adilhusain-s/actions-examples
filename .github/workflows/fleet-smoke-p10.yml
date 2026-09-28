@@ -1,0 +1,31 @@
+name: fleet smoke (ppc64le p10)
+
+# The other workflows in this repository request `ubuntu-24.04-ppc64le-vm`,
+# which the staging listener does not accept: its RUNNER_LABELS list has no
+# `-vm` labels, so a job asking for one is rejected on arrival and never
+# reaches a worker. The PowerVS p10 fleet registers LXD_HOST_ARCH
+# `ppc64le-p10`, so it consumes the `ppc64le-p10` queue and is addressed by the
+# `ubuntu-24.04-ppc64le-p10` label. This workflow is the smallest job that
+# exercises that path.
+on: [workflow_dispatch]
+
+jobs:
+  fleet-smoke:
+    name: fleet smoke
+    runs-on: ubuntu-24.04-ppc64le-p10
+    steps:
+      - name: Platform
+        run: |
+          uname -a
+          arch
+          nproc
+          free -h
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Repository payload runs in the job container
+        run: |
+          echo "host=$(hostname)"
+          test -f runner-info.py && echo "payload present: runner-info.py"
+          python3 runner-info.py || true
